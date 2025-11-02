@@ -1,0 +1,163 @@
+#!/bin/zsh
+# === DECK Adventure ZSH Configuration ===
+# Based on Liam's Mac .zshrc, stripped for Linux container
+
+# === Safe PATH baseline ===
+export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin:$PATH"
+
+# === Shell options ===
+setopt PROMPT_SUBST          # Enable prompt substitution
+setopt NO_CASE_GLOB          # Case-insensitive globbing
+setopt CORRECT               # Command correction
+setopt INC_APPEND_HISTORY    # Append to history immediately
+setopt SHARE_HISTORY         # Share history across sessions
+setopt HIST_IGNORE_DUPS      # Don't record duplicates
+setopt AUTO_CD               # cd by typing directory name
+setopt AUTO_PUSHD            # Push old directory onto stack
+setopt PUSHD_IGNORE_DUPS     # Don't push duplicates
+setopt AUTO_MENU             # Show completion menu
+setopt COMPLETE_IN_WORD      # Complete from both ends
+
+# === History configuration ===
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=5000
+SAVEHIST=5000
+
+# === DECK Game State Integration ===
+function update_deck_prompt() {
+    local state_file="/persistent/deck_state.json"
+
+    if [[ -f "$state_file" ]] && command -v jq >/dev/null 2>&1; then
+        # Extract tier from JSON
+        local tier=$(jq -r '.player.tier' "$state_file" 2>/dev/null || echo "bronze")
+        # Extract handle/name
+        local handle=$(jq -r '.player.handle' "$state_file" 2>/dev/null || echo "stranger")
+
+        # Build DECK-themed prompt with tier
+        DECK_TIER_BADGE="%F{cyan}[${tier:u}]%f"
+        DECK_USER="%F{green}${handle}@deck%f"
+    else
+        # Fallback if no state file
+        DECK_TIER_BADGE="%F{cyan}[BRONZE]%f"
+        DECK_USER="%F{green}stranger@deck%f"
+    fi
+}
+
+# === Git branch parser (from original .zshrc) ===
+function parse_git_branch() {
+    local branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+    [[ -n $branch ]] && echo " %F{yellow}($branch)%f"
+}
+
+# === Check for hints from daemon ===
+function check_deck_hints() {
+    local hint_file="/tmp/deck_hint"
+    if [[ -f "$hint_file" ]]; then
+        echo ""
+        echo "\033[36m═══ NOTIFICATION ═══\033[0m"
+        cat "$hint_file"
+        echo "\033[36m═══════════════════\033[0m"
+        echo ""
+        rm -f "$hint_file"
+    fi
+}
+
+# === Precmd hook (runs before each prompt) ===
+function precmd() {
+    # Update DECK state
+    update_deck_prompt
+
+    # Parse git branch
+    GIT_BRANCH=$(parse_git_branch)
+
+    # Check for daemon notifications
+    check_deck_hints
+}
+
+# === PROMPT (DECK-themed with tier badge) ===
+PROMPT=$'${DECK_TIER_BADGE} ${DECK_USER}:%F{blue}%~%f${GIT_BRANCH}\n%f%#-> '
+
+# === Core Aliases ===
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+
+# ls aliases (Linux uses --color=auto)
+alias l='ls -l --color=auto'
+alias ll='ls -lah --color=auto'
+alias la='ls -A --color=auto'
+
+# Safe operations
+alias mv='mv -i'
+alias cp='cp -i'
+alias rm='rm -i'
+
+# Colored output
+alias grep='grep --color=auto'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+
+# === DECK Adventure Aliases ===
+alias byte='/usr/local/bin/byte'
+alias hint='byte "I need a hint for my current objective"'
+alias objectives='byte "What should I be working on?"'
+alias progress='jq . /persistent/deck_state.json'
+alias achievements='jq ".achievements" /persistent/deck_state.json'
+alias stats='jq ".stats" /persistent/deck_state.json'
+alias tier='jq -r ".player.tier" /persistent/deck_state.json'
+
+# === Plugin loader helper (from original .zshrc) ===
+load_plugin_if_exists() {
+    local path="$1"
+    if [[ -f "$path" ]]; then
+        source "$path"
+        if [[ $? -ne 0 ]]; then
+            echo "Warning: Failed to source $path"
+        fi
+    fi
+}
+
+# === Completions ===
+# Add custom completions directory
+fpath+=("$HOME/.zsh/completions")
+
+# De-duplicate fpath
+fpath=("${(@u)fpath}")
+
+# Initialize completions
+autoload -Uz compinit && compinit
+
+# Case-insensitive completion
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+# Better completion menu
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# === Welcome Message ===
+if [[ $SHLVL -eq 1 ]]; then
+    echo ""
+    echo "\033[36m╔════════════════════════════════════════════╗\033[0m"
+    echo "\033[36m║\033[0m   DECK Adventure - RHCSA Training        \033[36m║\033[0m"
+    echo "\033[36m║\033[0m   Type 'objectives' to see current tasks \033[36m║\033[0m"
+    echo "\033[36m║\033[0m   Type 'byte help' for assistance        \033[36m║\033[0m"
+    echo "\033[36m╚════════════════════════════════════════════╝\033[0m"
+    echo ""
+
+    # Show current tier if state exists
+    if [[ -f "/persistent/deck_state.json" ]] && command -v jq >/dev/null 2>&1; then
+        local current_tier=$(jq -r '.player.tier' /persistent/deck_state.json 2>/dev/null)
+        echo "\033[33mCurrent Tier: ${current_tier:u}\033[0m"
+        echo ""
+    fi
+fi
+
+# === Load ZSH Plugins - MUST BE AT THE END ===
+# Load autosuggestions
+load_plugin_if_exists "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+# Load syntax highlighting (MUST be last)
+load_plugin_if_exists "$HOME/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+
+# Load completions
+load_plugin_if_exists "$HOME/.zsh/zsh-completions/zsh-completions.zsh"

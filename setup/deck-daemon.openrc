@@ -1,0 +1,53 @@
+#!/sbin/openrc-run
+# OpenRC init script for DECK Adventure Daemon
+
+name="DECK Adventure Daemon"
+description="Watches filesystem and tracks player progress - RHCSA Training System"
+
+command="/usr/local/bin/deck-daemon"
+command_args="--watch /home/stranger --interval 2"
+command_background="yes"
+command_user="root"
+
+# Logging
+output_log="/var/log/deck/daemon.log"
+error_log="/var/log/deck/daemon.log"
+
+# PID file
+pidfile="/run/deck-daemon.pid"
+
+# Restart policy
+retry="${DECK_DAEMON_RETRY:-5}"
+respawn_delay="${DECK_DAEMON_RESPAWN_DELAY:-10}"
+
+depend() {
+    need localmount net
+    after bootmisc
+    provide deck-daemon
+}
+
+start_pre() {
+    # Ensure log directory exists
+    checkpath --directory --mode 0755 --owner root:root /var/log/deck
+
+    # Ensure persistent directory exists
+    checkpath --directory --mode 0755 --owner root:root /persistent
+
+    # Ensure PID directory exists
+    checkpath --directory --mode 0755 --owner root:root /run
+}
+
+start_post() {
+    # Verify daemon started successfully
+    if [ ! -f "$pidfile" ]; then
+        eerror "DECK daemon failed to start"
+        return 1
+    fi
+    einfo "DECK daemon started successfully (PID: $(cat $pidfile))"
+}
+
+stop_post() {
+    # Clean up PID file
+    rm -f "$pidfile"
+    einfo "DECK daemon stopped"
+}

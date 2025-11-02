@@ -1,0 +1,33 @@
+[Unit]
+Description=DECK Adventure Daemon - RHCSA Training System
+Documentation=https://github.com/yourusername/deck-adventure
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/log/deck
+
+# Main daemon process
+ExecStart=/usr/local/bin/deck-daemon --watch /home/stranger --interval 2
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging - write to file and journald
+StandardOutput=append:/var/log/deck/daemon.log
+StandardError=append:/var/log/deck/daemon.log
+SyslogIdentifier=deck-daemon
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/stranger /persistent /var/log/deck /tmp
+
+# Resource limits (optional, can be adjusted)
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

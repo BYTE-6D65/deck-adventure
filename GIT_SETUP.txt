@@ -1,0 +1,103 @@
+# GitHub Repository Setup for DECK Adventure
+
+## 1. Create GitHub Repository
+
+Go to https://github.com/new
+
+Repository name: deck-adventure
+Description: Educational RHCSA Training System with AI-Powered Mentorship
+Visibility: Public (or Private if you prefer)
+Initialize: Do NOT initialize with README (we have one)
+
+## 2. Initialize Local Git Repository
+
+cd /path/to/container_deploy
+
+git init
+git add .
+git commit -m "Initial commit: DECK Adventure v1.0.0
+
+- Core daemon with inotify file tracking
+- Permission change detection
+- BYTE AI integration (LM Studio)
+- Multi-distro installer (Alpine, Ubuntu, RHEL)
+- systemd and OpenRC service support
+- Comprehensive documentation
+- Testing infrastructure
+
+Ready for VM deployment and testing."
+
+## 3. Add Remote and Push
+
+git remote add origin https://github.com/yourusername/deck-adventure.git
+git branch -M main
+git push -u origin main
+
+## 4. Create First Release (Optional)
+
+# Build the package first
+bash build_package.sh 1.0.0
+
+# On GitHub:
+# 1. Go to releases
+# 2. Click "Draft a new release"
+# 3. Tag: v1.0.0
+# 4. Title: DECK Adventure v1.0.0
+# 5. Upload: ../releases/deck-adventure-v1.0.0.tar.gz
+# 6. Upload: ../releases/deck-adventure-v1.0.0.tar.gz.sha256
+# 7. Copy content from ../releases/deck-adventure-v1.0.0-info.txt
+# 8. Publish release
+
+## 5. Verify
+
+git status
+git log
+git remote -v
+
+## Files Included in Repo
+
+✅ bin/                    (executables)
+✅ config/                 (configs)
+✅ setup/                  (installation scripts)
+✅ content/                (sample game content)
+✅ install.sh              (master installer)
+✅ uninstall.sh            (uninstaller)
+✅ build_package.sh        (packager)
+✅ README.md               (GitHub home page)
+✅ README_PRODUCTION.md    (production guide)
+✅ VM_DEPLOYMENT.md        (VM guide)
+✅ TESTING_CHECKLIST.md    (testing procedures)
+✅ TRANSITION_TO_VM.md     (transition notes)
+✅ .gitignore              (ignore patterns)
+
+❌ releases/               (excluded - built artifacts)
+❌ *.tar.gz                (excluded - packages)
+❌ container_shared/       (excluded - POC testing)
+❌ .DS_Store               (excluded - macOS)
+
+## Quick Commands
+
+# Clone on your Linux box
+git clone https://github.com/yourusername/deck-adventure.git
+cd deck-adventure
+
+# Pull latest changes
+git pull
+
+# Make changes and push
+git add .
+git commit -m "Description of changes"
+git push
+
+## After Fresh Install on Linux Box
+
+1. Install git:
+   sudo apt install git  # Ubuntu
+   sudo apk add git      # Alpine
+   sudo dnf install git  # Fedora/RHEL
+
+2. Clone repo:
+   git clone https://github.com/yourusername/deck-adventure.git
+   cd deck-adventure
+
+3. Ready to test VMs!

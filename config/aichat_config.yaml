@@ -1,0 +1,20 @@
+# Aichat Configuration for DECK Adventure
+# Uses local LM Studio server on host machine
+
+model: lmstudio:qwen/qwen3-vl-8b
+temperature: 0.7
+save: true
+save_session: true
+
+# Set default role
+role: byte
+
+# Custom clients
+clients:
+  - type: openai-compatible
+    name: lmstudio
+    # Apple containers access host via gateway IP (192.168.65.1)
+    api_base: http://192.168.65.1:11433/v1
+    models:
+      - name: qwen/qwen3-vl-8b
+        max_input_tokens: 4096

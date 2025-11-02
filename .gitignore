@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Release packages
+releases/
+*.tar.gz
+*.tar.bz2
+*.zip
+*.sha256
+*-info.txt
+
+# Local testing
+test_vm/
+*.qcow2
+*.iso
+
+# Logs
+*.log
+daemon.log
+
+# State files (for testing only, not for repo)
+deck_state.json
+*.json.backup
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+
+# Container-specific (these were for POC)
+container_shared/
+
+# User-specific configs (let users configure)
+config/aichat_config.yaml.local
+config/.aichat_history
+
+# Documentation builds
+docs/_build/
+*.pdf
